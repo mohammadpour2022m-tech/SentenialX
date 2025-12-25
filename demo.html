@@ -1,0 +1,244 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SententialX - Console Lobby</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neonBlue: '#00BFFF',
+                        neonGreen: '#00FF7F',
+                        panel: '#111',
+                        darkBg: '#050505'
+                    },
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                        mono: ['Roboto Mono', 'monospace'],
+                    },
+                    transitionTimingFunction: {
+                        'smooth': 'cubic-bezier(0.4, 0, 0.2, 1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050505;
+            background-image: radial-gradient(circle at 50% 0%, #111827 0%, #050505 80%);
+            color: white;
+        }
+
+        .step-card {
+            background: rgba(17, 24, 39, 0.4);
+            border: 1px solid #1f2937;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+            .step-card:hover {
+                border-color: #00FF7F;
+                background: rgba(255,255,255,0.03);
+                transform: translateY(-5px);
+            }
+
+        .pulse-btn {
+            animation: pulse-glow 3s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 191, 255, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 20px rgba(0, 191, 255, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 191, 255, 0);
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+            .reveal.active {
+                opacity: 1;
+                transform: translateY(0);
+            }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="p-6 md:p-8 flex justify-between items-center z-10 border-b border-gray-900 bg-black/50 backdrop-blur sticky top-0">
+        <a href="index.html" class="text-xl font-bold text-gray-400 hover:text-white transition">Sentential<span class="text-white">X</span> <span class="text-[10px] text-neonBlue border border-neonBlue px-2 py-0.5 rounded ml-2 tracking-widest">LOBBY</span></a>
+        <a href="index.html" class="text-gray-500 hover:text-neonGreen transition text-sm font-semibold flex items-center gap-2"><i class="fas fa-arrow-left"></i> EXIT</a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-16 flex flex-col items-center max-w-6xl flex-grow">
+
+        <!-- Hero -->
+        <div class="text-center mb-16 reveal">
+            <div class="inline-block p-5 rounded-full bg-gray-900 mb-6 border border-gray-800 shadow-[0_0_30px_rgba(0,191,255,0.15)]">
+                <i class="fas fa-satellite-dish text-4xl text-neonBlue"></i>
+            </div>
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 text-white">Live Console Access</h1>
+            <p class="text-xl text-gray-400 max-w-2xl mx-auto">
+                Launch the client-side neural network directly in your browser.
+            </p>
+        </div>
+
+        <!-- Connection Guide (Specific to live_system.html) -->
+        <h2 class="text-2xl font-bold mb-8 text-center w-full reveal">Initialization Sequence</h2>
+        <div class="w-full grid md:grid-cols-3 gap-8 mb-20 reveal">
+            <!-- Step 1 -->
+            <div class="step-card p-8 rounded-[2rem]">
+                <span class="text-4xl font-bold text-gray-800 mb-4 block">01</span>
+                <h3 class="text-neonBlue font-bold text-lg mb-2"><i class="fas fa-video mr-2"></i>Permissions</h3>
+                <p class="text-sm text-gray-400 leading-relaxed">
+                    The system requires access to your webcam. When prompted by the browser, click <strong>"Allow"</strong>. All processing happens locally on your device; no video is sent to the cloud.
+                </p>
+            </div>
+            <!-- Step 2 -->
+            <div class="step-card p-8 rounded-[2rem]">
+                <span class="text-4xl font-bold text-gray-800 mb-4 block">02</span>
+                <h3 class="text-neonGreen font-bold text-lg mb-2"><i class="fas fa-download mr-2"></i>Load Model</h3>
+                <p class="text-sm text-gray-400 leading-relaxed">
+                    The TensorFlow COCO-SSD model (approx 10MB) will download to your browser cache. This may take 5-10 seconds on the first launch.
+                </p>
+            </div>
+            <!-- Step 3 -->
+            <div class="step-card p-8 rounded-[2rem]">
+                <span class="text-4xl font-bold text-gray-800 mb-4 block">03</span>
+                <h3 class="text-purple-500 font-bold text-lg mb-2"><i class="fas fa-cogs mr-2"></i>Auto-Capture</h3>
+                <p class="text-sm text-gray-400 leading-relaxed">
+                    Once active, the system will automatically draw bounding boxes. Valid detections (Persons/Vehicles) will trigger the snapshot engine and appear in the gallery.
+                </p>
+            </div>
+        </div>
+
+        <!-- CTA Button -->
+        <div class="text-center mb-24 reveal">
+            <a href="live_system.html"
+               class="pulse-btn inline-block px-12 py-5 bg-gradient-to-r from-neonBlue to-blue-600 text-white font-bold text-xl rounded-full transition-transform transform hover:scale-105 hover:from-white hover:to-white hover:text-black shadow-2xl">
+                INITIALIZE SYSTEM <i class="fas fa-power-off ml-3"></i>
+            </a>
+            <p class="mt-6 text-gray-600 text-xs font-mono">
+                <i class="fas fa-shield-alt mr-1"></i> HTTPS Secure Context Required
+            </p>
+        </div>
+
+        <!-- Version Comparison (Upsell) -->
+        <div class="w-full bg-gray-900/50 border border-gray-800 rounded-3xl p-8 md:p-12 reveal">
+            <h2 class="text-3xl font-bold mb-8 text-center">Version <span class="text-neonGreen">Capabilities</span></h2>
+            <div class="grid md:grid-cols-2 gap-12">
+
+                <!-- Web Version -->
+                <div>
+                    <h3 class="text-xl font-bold text-white mb-4 border-b border-gray-700 pb-2">
+                        <i class="fab fa-chrome text-neonBlue mr-2"></i> Browser Demo (Current)
+                    </h3>
+                    <ul class="space-y-3 text-sm text-gray-400">
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-neonBlue"></i> Real-time Object Detection</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-neonBlue"></i> Webcam Input Source</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-neonBlue"></i> Local Browser Gallery</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-times text-gray-700"></i> Facial Recognition Database</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-times text-gray-700"></i> License Plate OCR</li>
+                    </ul>
+                </div>
+
+                <!-- Pro Version -->
+                <div>
+                    <h3 class="text-xl font-bold text-white mb-4 border-b border-gray-700 pb-2">
+                        <i class="fas fa-server text-neonGreen mr-2"></i> Enterprise Core
+                    </h3>
+                    <ul class="space-y-3 text-sm text-gray-400">
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-neonGreen"></i> All Demo Features</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-neonGreen"></i> <strong>Face Recognition</strong> & Deduplication</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-neonGreen"></i> <strong>License Plate OCR</strong> (Text Reading)</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-neonGreen"></i> RTSP/IP Camera Support</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-neonGreen"></i> Long-term JSON/SQL Database</li>
+                    </ul>
+                    <div class="mt-6">
+                        <a href="about.html" class="text-xs text-neonGreen hover:text-white underline">Read Technical Docs &rarr;</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-gray-900 pt-16 pb-8 mt-auto z-10 relative">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-10 mb-12">
+
+                <!-- Brand -->
+                <div class="col-span-1 md:col-span-2">
+                    <div class="text-2xl font-bold text-white mb-4 tracking-widest">SENTENTIAL<span class="text-neonBlue">X</span></div>
+                    <p class="text-gray-500 text-sm max-w-sm leading-relaxed">
+                        Redefining automated surveillance. We transform passive video feeds into active intelligence using state-of-the-art Computer Vision.
+                    </p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-white font-bold mb-5 uppercase text-xs tracking-wider border-l-2 border-neonBlue pl-3">Navigation</h4>
+                    <ul class="space-y-3 text-gray-400 text-sm">
+                        <li><a href="index.html" class="hover:text-neonBlue transition block">Home</a></li>
+                        <li><a href="about.html" class="hover:text-neonBlue transition block">Technology Info</a></li>
+                        <li><a href="source.html" class="hover:text-neonBlue transition block">Source Code</a></li>
+                        <li><a href="live_system.html" class="hover:text-neonGreen transition block font-bold">Launch Demo</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div>
+                    <h4 class="text-white font-bold mb-5 uppercase text-xs tracking-wider border-l-2 border-neonGreen pl-3">Connect</h4>
+                    <div class="flex gap-4 mb-4">
+                        <a href="#" class="w-10 h-10 rounded bg-gray-900 flex items-center justify-center hover:bg-neonBlue hover:text-black transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="w-10 h-10 rounded bg-gray-900 flex items-center justify-center hover:bg-neonGreen hover:text-black transition"><i class="fab fa-github"></i></a>
+                        <a href="#" class="w-10 h-10 rounded bg-gray-900 flex items-center justify-center hover:bg-white hover:text-black transition"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                    <p class="text-xs text-gray-600">contact@sententialx.ai</p>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="border-t border-gray-900 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-600">
+                <p>&copy; 2023 SententialX Security Systems. All Rights Reserved.</p>
+                <div class="flex gap-6 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-gray-400">Privacy Policy</a>
+                    <a href="#" class="hover:text-gray-400">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Reveal Animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    </script>
+</body>
+</html>

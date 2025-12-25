@@ -1,0 +1,478 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SententialX - Live System</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- TensorFlow.js (Specific Version for Stability) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.11.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neonBlue: '#00BFFF',
+                        neonGreen: '#00FF7F',
+                        alertRed: '#FF4500',
+                        darkBg: '#050505',
+                        panel: '#111'
+                    },
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                        mono: ['Roboto Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050505;
+            color: white;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Responsive Video Container */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Ensure video and canvas overlay perfectly */
+        #webcam, #canvas {
+            position: absolute;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* Loading Overlay */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 99;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #333;
+            border-top: 4px solid #00FF7F;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Flash Animation */
+        @keyframes flash {
+            0% {
+                opacity: 0.8;
+                background: white;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .flash-active {
+            animation: flash 0.2s ease-out;
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Custom Scrollbars */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #111;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADER -->
+    <div id="loader">
+        <div class="spinner mb-6"></div>
+        <h2 class="text-xl md:text-2xl font-bold tracking-widest text-white">INITIALIZING SYSTEM</h2>
+        <div id="loading-status" class="text-neonBlue font-mono text-xs mt-4">Loading TensorFlow Backend...</div>
+        <div id="error-msg" class="text-red-500 font-mono text-xs mt-4 hidden max-w-md"></div>
+        <button id="retry-btn" onclick="location.reload()" class="hidden mt-6 px-6 py-2 border border-white rounded hover:bg-white hover:text-black">RETRY</button>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="h-14 bg-panel border-b border-gray-800 flex justify-between items-center px-4 flex-none z-20">
+        <div class="flex items-center gap-3">
+            <a href="index.html" class="text-lg font-bold tracking-widest text-white">SENTENTIAL<span class="text-neonBlue">X</span></a>
+            <span class="hidden md:inline px-2 py-0.5 rounded text-[10px] bg-green-900/30 text-green-400 border border-green-700 font-mono">LIVE</span>
+        </div>
+        <div class="flex gap-4">
+            <!-- Mobile Toggle for Settings -->
+            <button id="settings-toggle" class="lg:hidden text-gray-400 hover:text-white" onclick="toggleSettings()">
+                <i class="fas fa-sliders-h"></i>
+            </button>
+            <div class="text-xs text-gray-500 font-mono mt-1" id="clock">00:00</div>
+        </div>
+    </nav>
+
+    <!-- MAIN LAYOUT -->
+    <div class="flex-grow flex flex-col lg:flex-row overflow-hidden relative">
+
+        <!-- VIDEO AREA -->
+        <div class="flex-grow relative bg-black video-wrapper">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="canvas"></canvas>
+            <div id="flash-overlay"></div>
+
+            <!-- HUD -->
+            <div class="absolute top-4 left-4 z-10">
+                <div class="bg-black/60 backdrop-blur text-neonGreen font-mono text-xs px-2 py-1 rounded border border-green-900/50">
+                    <span class="animate-pulse">●</span> FPS: <span id="fps-counter">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL (Settings & Logs) -->
+        <!-- Hidden on mobile by default, toggled via button -->
+        <div id="control-panel" class="hidden lg:flex flex-col w-full lg:w-80 bg-panel border-l border-gray-800 h-1/2 lg:h-full absolute lg:relative bottom-0 z-30 lg:z-auto shadow-2xl lg:shadow-none transition-transform">
+
+            <div class="p-4 bg-gray-900 border-b border-gray-800 flex justify-between lg:hidden">
+                <span class="font-bold text-gray-300">Settings</span>
+                <button onclick="toggleSettings()"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="p-5 overflow-y-auto custom-scroll flex-grow">
+                <!-- Confidence -->
+                <div class="mb-6">
+                    <div class="flex justify-between text-xs text-gray-400 mb-2">
+                        <span>CONFIDENCE THRESHOLD</span>
+                        <span id="conf-val" class="text-neonBlue">50%</span>
+                    </div>
+                    <input type="range" id="conf-slider" min="20" max="90" value="50" class="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-neonBlue">
+                </div>
+
+                <!-- Toggles -->
+                <div class="space-y-4 mb-8">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-300"><i class="fas fa-user text-neonGreen mr-2 w-4"></i>Detect Humans</span>
+                        <input type="checkbox" id="detect-person" checked class="accent-neonGreen w-4 h-4">
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-300"><i class="fas fa-car text-neonBlue mr-2 w-4"></i>Detect Vehicles</span>
+                        <input type="checkbox" id="detect-car" checked class="accent-neonBlue w-4 h-4">
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-300"><i class="fas fa-camera text-purple-500 mr-2 w-4"></i>Auto-Record</span>
+                        <input type="checkbox" id="auto-save" checked class="accent-purple-500 w-4 h-4">
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div class="bg-gray-900 p-3 rounded border border-gray-800 text-center">
+                        <div class="text-2xl font-bold text-white" id="count-person">0</div>
+                        <div class="text-[9px] text-gray-500 uppercase tracking-wider">Humans</div>
+                    </div>
+                    <div class="bg-gray-900 p-3 rounded border border-gray-800 text-center">
+                        <div class="text-2xl font-bold text-white" id="count-car">0</div>
+                        <div class="text-[9px] text-gray-500 uppercase tracking-wider">Vehicles</div>
+                    </div>
+                </div>
+                <button onclick="resetStats()" class="w-full py-2 border border-gray-700 text-gray-400 text-xs hover:bg-gray-800 rounded mb-4">RESET DATA</button>
+
+                <!-- Mini Log -->
+                <div class="h-32 bg-black border border-gray-800 rounded p-2 overflow-y-auto custom-scroll font-mono text-[10px]" id="log-container">
+                    <div class="text-gray-600">>> System Ready...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM GALLERY -->
+    <div class="h-32 md:h-40 bg-panel border-t border-gray-800 flex flex-col flex-none z-20">
+        <div class="px-4 py-2 border-b border-gray-800 flex justify-between bg-gray-900/50">
+            <span class="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-widest">Captured Footage</span>
+            <span class="text-[10px] text-gray-600 hidden md:inline">Click image to download</span>
+        </div>
+        <div id="gallery" class="flex-grow flex items-center px-4 gap-3 overflow-x-auto custom-scroll whitespace-nowrap">
+            <div class="text-gray-700 text-xs italic w-full text-center" id="empty-gallery-msg">No detections yet.</div>
+        </div>
+    </div>
+
+    <script>
+        // --- VARIABLES ---
+        let model = null;
+        const video = document.getElementById('webcam');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const statusText = document.getElementById('loading-status');
+        const errorMsg = document.getElementById('error-msg');
+
+        // Settings
+        let isMobile = window.innerWidth < 1024;
+        let detectionInterval = null;
+        let lastPersonTime = 0;
+        let lastCarTime = 0;
+        let personCount = 0;
+        let carCount = 0;
+        const COOLDOWN = 2000;
+
+        // --- INITIALIZATION ---
+        async function startSystem() {
+            try {
+                // 1. Setup Backend
+                statusText.innerText = "Initializing WebGL Backend...";
+                try {
+                    await tf.setBackend('webgl');
+                } catch (e) {
+                    console.warn("WebGL failed, falling back to CPU (slower)");
+                    await tf.setBackend('cpu');
+                }
+
+                // 2. Load Model
+                statusText.innerText = "Downloading AI Model (10MB)...";
+                model = await cocoSsd.load();
+
+                // 3. Setup Camera
+                statusText.innerText = "Requesting Camera Access...";
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'environment', // Back camera on mobile
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    },
+                    audio: false
+                });
+
+                video.srcObject = stream;
+
+                // 4. Start Video & Canvas sizing
+                video.onloadedmetadata = () => {
+                    video.play();
+                    resizeCanvas();
+                    document.getElementById('loader').style.display = 'none'; // Hide loader
+                    startDetectionLoop();
+                };
+
+            } catch (err) {
+                console.error(err);
+                document.querySelector('.spinner').style.display = 'none';
+                statusText.style.display = 'none';
+                errorMsg.classList.remove('hidden');
+                errorMsg.innerHTML = `ERROR:<br>${err.message}<br><br>Please allow camera permissions and ensure you have an internet connection.`;
+                document.getElementById('retry-btn').classList.remove('hidden');
+            }
+        }
+
+        function resizeCanvas() {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+        }
+
+        // --- DETECTION LOOP ---
+        function startDetectionLoop() {
+            // Run prediction every frame using requestAnimationFrame
+            const loop = async () => {
+                if (video.readyState === 4) {
+                    const predictions = await model.detect(video);
+                    drawPredictions(predictions);
+                }
+                requestAnimationFrame(loop);
+            };
+            loop();
+        }
+
+        let fpsTime = Date.now();
+
+        function drawPredictions(predictions) {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // We do NOT draw the video to canvas, we let the video element show it behind the canvas
+            // This is more efficient. We only draw boxes on canvas.
+
+            const confThreshold = parseInt(document.getElementById('conf-slider').value) / 100;
+            const detectPerson = document.getElementById('detect-person').checked;
+            const detectCar = document.getElementById('detect-car').checked;
+            const autoSave = document.getElementById('auto-save').checked;
+
+            predictions.forEach(prediction => {
+                if (prediction.score < confThreshold) return;
+
+                const type = prediction.class;
+                const isPerson = type === 'person';
+                const isCar = ['car', 'truck', 'bus'].includes(type);
+
+                if ((isPerson && !detectPerson) || (isCar && !detectCar)) return;
+                if (!isPerson && !isCar) return;
+
+                // Coords
+                const [x, y, w, h] = prediction.bbox;
+                const color = isPerson ? '#00FF7F' : '#00BFFF';
+
+                // Draw Box
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3;
+                ctx.strokeRect(x, y, w, h);
+
+                // Draw Label
+                ctx.fillStyle = color;
+                ctx.fillRect(x, y > 20 ? y - 20 : y, w, 20);
+                ctx.fillStyle = 'black';
+                ctx.font = 'bold 12px monospace';
+                ctx.fillText(`${type.toUpperCase()} ${Math.round(prediction.score * 100)}%`, x + 5, y > 20 ? y - 6 : y + 14);
+
+                // Logic
+                const now = Date.now();
+                if (autoSave) {
+                    if (isPerson && now - lastPersonTime > COOLDOWN) {
+                        lastPersonTime = now;
+                        personCount++;
+                        updateStats();
+                        captureImage(prediction.bbox, type, prediction.score);
+                        logEvent(type, prediction.score);
+                    } else if (isCar && now - lastCarTime > COOLDOWN) {
+                        lastCarTime = now;
+                        carCount++;
+                        updateStats();
+                        captureImage(prediction.bbox, type, prediction.score);
+                        logEvent(type, prediction.score);
+                    }
+                }
+            });
+
+            // FPS
+            const delta = Date.now() - fpsTime;
+            if (delta >= 1000) {
+                document.getElementById('fps-counter').innerText = Math.round(1000 / delta * 20); // rough est
+                fpsTime = Date.now();
+            }
+        }
+
+        // --- UTILS ---
+        function captureImage(bbox, type, score) {
+            // Flash
+            const flash = document.getElementById('flash-overlay');
+            flash.classList.add('flash-active');
+            setTimeout(() => flash.classList.remove('flash-active'), 200);
+
+            // Crop
+            const [x, y, w, h] = bbox;
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = w + 20;
+            tempCanvas.height = h + 20;
+            const tCtx = tempCanvas.getContext('2d');
+            tCtx.drawImage(video, x - 10, y - 10, w + 20, h + 20, 0, 0, w + 20, h + 20);
+
+            const imgUrl = tempCanvas.toDataURL('image/jpeg');
+
+            // Add to Gallery
+            const gallery = document.getElementById('gallery');
+            document.getElementById('empty-gallery-msg').style.display = 'none';
+
+            const item = document.createElement('div');
+            item.className = 'flex-none w-32 h-24 bg-black border border-gray-700 relative group cursor-pointer';
+            item.innerHTML = `
+                    <img src="${imgUrl}" class="w-full h-full object-cover">
+                    <div class="absolute bottom-0 w-full bg-black/70 text-[9px] text-white p-1 text-center font-mono uppercase">
+                        ${type} ${(score * 100).toFixed(0)}%
+                    </div>
+                `;
+            item.onclick = () => {
+                const a = document.createElement('a');
+                a.href = imgUrl;
+                a.download = `sententialx_${type}.jpg`;
+                a.click();
+            };
+            gallery.prepend(item);
+        }
+
+        function logEvent(type, score) {
+            const log = document.getElementById('log-container');
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const color = type === 'person' ? 'text-neonGreen' : 'text-neonBlue';
+            log.innerHTML = `<div><span class="text-gray-500">[${time}]</span> <span class="${color} font-bold">${type.toUpperCase()}</span> detected</div>` + log.innerHTML;
+        }
+
+        function updateStats() {
+            document.getElementById('count-person').innerText = personCount;
+            document.getElementById('count-car').innerText = carCount;
+        }
+
+        function resetStats() {
+            personCount = 0; carCount = 0;
+            updateStats();
+            document.getElementById('gallery').innerHTML = '<div class="text-gray-700 text-xs italic w-full text-center" id="empty-gallery-msg">No detections yet.</div>';
+            document.getElementById('log-container').innerHTML = '<div class="text-gray-600">>> Data Reset</div>';
+        }
+
+        // --- UI HANDLERS ---
+        document.getElementById('conf-slider').addEventListener('input', (e) => {
+            document.getElementById('conf-val').innerText = e.target.value + '%';
+        });
+
+        function toggleSettings() {
+            const panel = document.getElementById('control-panel');
+            panel.classList.toggle('hidden');
+            panel.classList.toggle('absolute');
+            panel.classList.toggle('bottom-0');
+            panel.classList.toggle('w-full');
+            panel.classList.toggle('z-30');
+        }
+
+        // Resize Listener
+        window.addEventListener('resize', () => {
+            if (video.readyState === 4) resizeCanvas();
+        });
+
+        // Clock
+        setInterval(() => {
+            document.getElementById('clock').innerText = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }, 1000);
+
+        // START
+        window.addEventListener('load', startSystem);
+
+    </script>
+</body>
+</html>

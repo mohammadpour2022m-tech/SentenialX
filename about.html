@@ -1,0 +1,255 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SententialX - Technology Overview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neonBlue: '#00BFFF',
+                        neonGreen: '#00FF7F',
+                        panel: '#111',
+                        darkBg: '#050505'
+                    },
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                        mono: ['Roboto Mono', 'monospace'],
+                    },
+                    transitionTimingFunction: {
+                        'smooth': 'cubic-bezier(0.4, 0, 0.2, 1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050505;
+            color: white;
+        }
+
+        .anim-element {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tech-card {
+            background: linear-gradient(145deg, #111, #0a0a0a);
+            border: 1px solid #222;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- Header -->
+    <header class="p-6 md:p-8 flex justify-between items-center border-b border-gray-800 bg-black/80 backdrop-blur sticky top-0 z-50">
+        <a href="index.html" class="text-2xl font-bold tracking-widest text-white hover:text-neonBlue transition duration-300">SENTENTIAL<span class="text-neonBlue">X</span></a>
+        <nav class="hidden md:flex gap-8 text-sm font-semibold">
+            <a href="index.html" class="text-gray-400 hover:text-white transition duration-300">HOME</a>
+            <a href="live_system.html" class="text-gray-400 hover:text-neonGreen transition duration-300">LIVE CONSOLE</a>
+        </nav>
+    </header>
+
+    <!-- Page Title -->
+    <div class="bg-panel py-20 text-center relative overflow-hidden">
+        <h1 class="text-4xl md:text-6xl font-bold mb-4 relative z-10">Intelligent <span class="text-neonBlue">Machine Vision</span></h1>
+        <p class="text-gray-400 max-w-2xl mx-auto px-4 relative z-10 text-lg">
+            How SententialX turns pixels into security protocols.
+        </p>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-16">
+
+        <!-- Logic Explanation -->
+        <div class="grid md:grid-cols-2 gap-16 items-center mb-24 anim-element">
+            <div>
+                <h2 class="text-3xl font-bold mb-6 text-neonGreen">The Digital Guard</h2>
+                <p class="text-gray-300 mb-6 leading-relaxed">
+                    SententialX utilizes a custom-trained SSD MobileNet model to parse video feeds pixel-by-pixel. Unlike passive recording, it acts as an active operator.
+                </p>
+                <div class="bg-gray-900 p-6 rounded-xl border border-gray-800">
+                    <h3 class="text-white font-bold mb-2">Detection Logic:</h3>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li class="flex items-center gap-2"><i class="fas fa-angle-right text-neonBlue"></i> If Confidence > 50%</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-angle-right text-neonBlue"></i> AND Class is "Person" or "Vehicle"</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-angle-right text-neonBlue"></i> AND Time > Cooldown Threshold</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-angle-right text-neonGreen"></i> THEN Trigger Alert & Save Snapshot</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="relative">
+                <div class="absolute inset-0 bg-neonBlue opacity-10 blur-3xl rounded-full"></div>
+                <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop" alt="Data Visualization" class="relative z-10 rounded-2xl border border-gray-800 shadow-2xl opacity-90">
+            </div>
+        </div>
+
+        <!-- 3-Step Process -->
+        <h2 class="text-3xl font-bold mb-10 text-center anim-element">System Architecture</h2>
+        <div class="grid md:grid-cols-3 gap-8 mb-24">
+
+            <div class="tech-card p-8 rounded-[2rem] anim-element hover:-translate-y-2 transition duration-500">
+                <div class="text-neonBlue text-4xl mb-4"><i class="fas fa-camera"></i></div>
+                <h3 class="text-xl font-bold mb-2">1. Ingest</h3>
+                <p class="text-gray-400 text-sm">
+                    Connects to USB Webcams (Browser Mode) or RTSP Streams (Enterprise Mode). Frames are resized to 300x300 for tensor processing.
+                </p>
+            </div>
+
+            <div class="tech-card p-8 rounded-[2rem] anim-element hover:-translate-y-2 transition duration-500" style="transition-delay: 100ms;">
+                <div class="text-neonGreen text-4xl mb-4"><i class="fas fa-microchip"></i></div>
+                <h3 class="text-xl font-bold mb-2">2. Inference</h3>
+                <p class="text-gray-400 text-sm">
+                    The Convolutional Neural Network (CNN) extracts features. It applies "Non-Max Suppression" to ensure each object is counted only once.
+                </p>
+            </div>
+
+            <div class="tech-card p-8 rounded-[2rem] anim-element hover:-translate-y-2 transition duration-500" style="transition-delay: 200ms;">
+                <div class="text-purple-500 text-4xl mb-4"><i class="fas fa-database"></i></div>
+                <h3 class="text-xl font-bold mb-2">3. Log</h3>
+                <p class="text-gray-400 text-sm">
+                    Events are timestamped and logged. In the full version, metadata is serialized to JSON for long-term analytics.
+                </p>
+            </div>
+        </div>
+
+        <!-- Advanced Features (Based on User's Python Code) -->
+        <div class="bg-gray-900 rounded-3xl p-8 md:p-12 border border-gray-800 anim-element shadow-2xl mb-20">
+            <h2 class="text-2xl md:text-3xl font-bold mb-8 text-center text-white">Beyond the Demo: <span class="text-neonBlue">Enterprise Capabilities</span></h2>
+
+            <div class="grid md:grid-cols-2 gap-10">
+                <!-- Feature 1 -->
+                <div class="flex gap-4">
+                    <div class="w-12 h-12 flex-none bg-black rounded-full flex items-center justify-center border border-gray-700 text-neonGreen text-xl">
+                        <i class="fas fa-id-card-alt"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold text-white mb-2">Facial Recognition & Deduplication</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            The full python engine creates 128-d face encodings. It compares new faces against a database of known visitors. If a match is found (Distance < 0.6), it prevents duplicate alerts, keeping logs clean.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="flex gap-4">
+                    <div class="w-12 h-12 flex-none bg-black rounded-full flex items-center justify-center border border-gray-700 text-neonBlue text-xl">
+                        <i class="fas fa-car-side"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold text-white mb-2">License Plate OCR</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            Integrated Optical Character Recognition (Tesseract/EasyOCR) automatically extracts text from vehicle plates. This allows for "Allow-list" or "Block-list" logic for automated gates.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="flex gap-4">
+                    <div class="w-12 h-12 flex-none bg-black rounded-full flex items-center justify-center border border-gray-700 text-purple-500 text-xl">
+                        <i class="fas fa-network-wired"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold text-white mb-2">RTSP & Multi-Stream</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            While the web demo uses a webcam, the core system connects to industrial IP cameras via RTSP protocols, capable of monitoring multiple feeds simultaneously.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="flex gap-4">
+                    <div class="w-12 h-12 flex-none bg-black rounded-full flex items-center justify-center border border-gray-700 text-white text-xl">
+                        <i class="fas fa-file-code"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold text-white mb-2">Structured Data Export</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            All incidents are saved with full metadata (Class, Confidence, Time, Bounding Box) in JSON format, allowing for integration with dashboarding tools like Grafana or PowerBI.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-10 text-center">
+                <a href="source.html" class="inline-block px-8 py-3 bg-gray-800 text-white font-bold rounded-full hover:bg-white hover:text-black transition duration-300">
+                    View Source Code Structure
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-gray-900 pt-16 pb-8 mt-auto z-10 relative">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-10 mb-12">
+
+                <!-- Brand -->
+                <div class="col-span-1 md:col-span-2">
+                    <div class="text-2xl font-bold text-white mb-4 tracking-widest">SENTENTIAL<span class="text-neonBlue">X</span></div>
+                    <p class="text-gray-500 text-sm max-w-sm leading-relaxed">
+                        Redefining automated surveillance. We transform passive video feeds into active intelligence using state-of-the-art Computer Vision.
+                    </p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-white font-bold mb-5 uppercase text-xs tracking-wider border-l-2 border-neonBlue pl-3">Navigation</h4>
+                    <ul class="space-y-3 text-gray-400 text-sm">
+                        <li><a href="index.html" class="hover:text-neonBlue transition block">Home</a></li>
+                        <li><a href="about.html" class="hover:text-neonBlue transition block">Technology Info</a></li>
+                        <li><a href="source.html" class="hover:text-neonBlue transition block">Source Code</a></li>
+                        <li><a href="live_system.html" class="hover:text-neonGreen transition block font-bold">Launch Demo</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div>
+                    <h4 class="text-white font-bold mb-5 uppercase text-xs tracking-wider border-l-2 border-neonGreen pl-3">Connect</h4>
+                    <div class="flex gap-4 mb-4">
+                        <a href="#" class="w-10 h-10 rounded bg-gray-900 flex items-center justify-center hover:bg-neonBlue hover:text-black transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="w-10 h-10 rounded bg-gray-900 flex items-center justify-center hover:bg-neonGreen hover:text-black transition"><i class="fab fa-github"></i></a>
+                        <a href="#" class="w-10 h-10 rounded bg-gray-900 flex items-center justify-center hover:bg-white hover:text-black transition"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                    <p class="text-xs text-gray-600">contact@sententialx.ai</p>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="border-t border-gray-900 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-600">
+                <p>&copy; 2023 SententialX Security Systems. All Rights Reserved.</p>
+                <div class="flex gap-6 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-gray-400">Privacy Policy</a>
+                    <a href="#" class="hover:text-gray-400">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.anim-element').forEach((el) => observer.observe(el));
+    </script>
+</body>
+</html>
